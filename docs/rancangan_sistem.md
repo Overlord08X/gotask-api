@@ -159,6 +159,58 @@ users 1───N tasks             (created_by → menyimpan users._id)
                  └──────────────────┘
 ```
 
+### 5.6 Entity Relationship Diagram (ERD)
+
+```mermaid
+erDiagram
+    users {
+        ObjectID _id PK
+        string name
+        string email UK
+        string password
+        string role "admin | manager | member"
+        datetime created_at
+        datetime updated_at
+    }
+
+    projects {
+        ObjectID _id PK
+        string name
+        string description
+        ObjectID created_by FK "ref users._id"
+        datetime created_at
+        datetime updated_at
+    }
+
+    project_members {
+        ObjectID _id PK
+        ObjectID project_id FK "ref projects._id"
+        ObjectID user_id FK "ref users._id"
+        datetime joined_at
+    }
+
+    tasks {
+        ObjectID _id PK
+        ObjectID project_id FK "ref projects._id"
+        string title
+        string description
+        string status "todo | in_progress | done"
+        string priority "low | medium | high"
+        ObjectID assigned_to FK "ref users._id (nullable)"
+        datetime deadline "nullable"
+        ObjectID created_by FK "ref users._id"
+        datetime created_at
+        datetime updated_at
+    }
+
+    users ||--o{ projects : "creates (created_by)"
+    users ||--o{ project_members : "joins"
+    projects ||--o{ project_members : "has members"
+    projects ||--o{ tasks : "contains"
+    users ||--o{ tasks : "creates (created_by)"
+    users |o--o{ tasks : "assigned to (assigned_to)"
+```
+
 ---
 
 ## 6. Pembagian Kerja
