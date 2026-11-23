@@ -22,6 +22,60 @@ Sistem manajemen tugas berbasis web backend yang dibangun dengan Go menggunakan 
 └── main.go          # Entry point & routing
 ```
 
+## Entity Relationship Diagram (ERD)
+
+```mermaid
+erDiagram
+    users {
+        ObjectID _id PK
+        string name
+        string email UK
+        string password
+        string role "admin | manager | member"
+        datetime created_at
+        datetime updated_at
+    }
+
+    projects {
+        ObjectID _id PK
+        string name
+        string description
+        ObjectID created_by FK "ref users._id"
+        datetime created_at
+        datetime updated_at
+    }
+
+    project_members {
+        ObjectID _id PK
+        ObjectID project_id FK "ref projects._id"
+        ObjectID user_id FK "ref users._id"
+        datetime joined_at
+    }
+
+    tasks {
+        ObjectID _id PK
+        ObjectID project_id FK "ref projects._id"
+        string title
+        string description
+        string status "todo | in_progress | done"
+        string priority "low | medium | high"
+        ObjectID assigned_to FK "ref users._id (nullable)"
+        datetime deadline "nullable"
+        ObjectID created_by FK "ref users._id"
+        datetime created_at
+        datetime updated_at
+    }
+
+    users ||--o{ projects : "creates (created_by)"
+    users ||--o{ project_members : "joins"
+    projects ||--o{ project_members : "has members"
+    projects ||--o{ tasks : "contains"
+    users ||--o{ tasks : "creates (created_by)"
+    users |o--o{ tasks : "assigned to (assigned_to)"
+```
+
+Untuk penjelasan detail relasi database, lihat [docs/rancangan_sistem.md](docs/rancangan_sistem.md).
+
 ## Setup (Docker)
 ```bash
 docker compose up --build
